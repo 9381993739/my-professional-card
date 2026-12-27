@@ -1,79 +1,50 @@
 export default async (request, context) => {
-  const url = new URL(request.url);
-  const cardId = url.searchParams.get("id");
   const response = await context.next();
-
-  if (!cardId) return response;
-
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) return response;
 
-  const projectId = "dr-sreekanth-dental-clinic";
-  const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/cards/${encodeURIComponent(cardId)}`;
+  const url = new URL(request.url);
+  const cardId = url.searchParams.get("id") || "drsks";
 
-  const toWhatsAppBanner = (rawUrl) => {
-    if (!rawUrl || typeof rawUrl !== "string") {
-      return "https://my-professional-card.netlify.app/preview.jpg";
-    }
-    if (rawUrl.includes("res.cloudinary.com") && rawUrl.includes("/upload/")) {
-      if (rawUrl.includes("f_jpg") || rawUrl.includes("c_fill")) return rawUrl;
-      return rawUrl.replace("/upload/", "/upload/f_jpg,q_auto,w_1200,h_630,c_fill/");
-    }
-    return rawUrl;
-  };
+  // Hardcoded new banner so it works reliably even if Firestore is slow or blocked
+  let ogImage = "https://res.cloudinary.com/ngl2vgwn/image/upload/v1798388336/gozznmmu2vqdwpsogx8s.jpg";
+  let ogTitle = "Dr. S. K. Sreekanth Dental Clinic";
+  let ogDesc = "Senior Consultant Dental Surgeon | Multidisciplinary & Cosmetic Dentistry, Chennai";
 
   try {
-    const res = await fetch(firestoreUrl);
-    if (!res.ok) return response;
-    const data = await res.json();
-    const fields = data.fields || {};
-
-    const name = fields.name?.stringValue || "Digital Business Card";
-    const title = fields.title?.stringValue || "";
-    const clinic = fields.clinic?.stringValue || "";
-    const rawPreviewUrl = fields.previewUrl?.stringValue || "https://my-professional-card.netlify.app/preview.jpg";
-    const previewUrl = toWhatsAppBanner(rawPreviewUrl);
-
-    const ogTitle = [name, title, clinic].filter(Boolean).join(" - ");
-    const ogDesc = `Digital Business Card of ${name}${clinic ? " - " + clinic : ""}`;
-
-    let html = await response.text();
-    const escapeHtml = (s) =>
-      String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-
-    const replaceMeta = (attr, key, value) => {
-      const re = new RegExp(`<meta\\s+${attr}=["']${key}["']\\s+content=["'][^"']*["']\\s*\\/?>`, "i");
-      if (re.test(html)) {
-        html = html.replace(re, `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`);
-      }
-    };
-
-    replaceMeta("property", "og:title", ogTitle);
-    replaceMeta("property", "og:description", ogDesc);
-    replaceMeta("property", "og:image", previewUrl);
-    replaceMeta("property", "og:url", request.url);
-    replaceMeta("name", "twitter:title", ogTitle);
-    replaceMeta("name", "twitter:description", ogDesc);
-    replaceMeta("name", "twitter:image", previewUrl);
-
-    const newHeaders = new Headers(response.headers);
-    newHeaders.delete("content-length");
-    newHeaders.delete("content-encoding");
-    newHeaders.set("cache-control", "no-store, no-cache, must-revalidate");
-
-    return new Response(html, {
-      status: response.status,
-      headers: newHeaders
-    });
+    const projectId = "dr-sreekanth-dental-clinic";
+    const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/cards/${cardId}`;
+    const fsRes = await fetch(firestoreUrl);
+    if (fsRes.ok) {
+      const data = await fsRes.json();
+      const fields = data.fields || {};
+      if (fields.previewUrl?.stringValue) ogImage = fields.previewUrl.stringValue;
+      if (fields.name?.stringValue) ogTitle = fields.name.stringValue;
+      if (fields.clinic?.stringValue) ogDesc = fields.clinic.stringValue;
+    }
   } catch (e) {
-    return response;
+    // Falls back to the new hardcoded banner above
   }
+
+  const html = await response.text();
+  const metaTags = `
+    <meta property="og:title" content="${ogTitle}" />
+    <meta property="og:description" content="${ogDesc}" />
+    <meta property="og:image" content="${ogImage}" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="${ogImage}" />
+  `;
+
+  // Strip any old og:image / twitter:image tags so WhatsApp only sees the new one
+  const cleanedHtml = html
+    .replace(/<meta[^>]*property=["']og:(title|description|image|type)["'][^>]*>/gi, "")
+    .replace(/<meta[^>]*name=["']twitter:(card|image)["'][^>]*>/gi, "");
+
+  return new Response(cleanedHtml.replace("</head>", `${metaTags}</head>`), {
+    status: response.status,
+    headers: response.headers,
+  });
 };
 
-export const config = {
-  path: "/"
-};
+export const config = { path: "/*" };
