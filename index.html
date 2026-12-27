@@ -59,3 +59,12 @@
   </div>
   <script>
     function saveVcf() {
+      var v = "BEGIN:VCARD\nVERSION:3.0\nFN:Dr. S. K. Sreekanth\nORG:Dr. S. K. Sreekanth Dental Clinic\nTITLE:Senior Consultant Dental Surgeon\nTEL;TYPE=CELL:+919381993739\nEMAIL:drsreek@gmail.com\nADR;TYPE=WORK:;;123/94, Santhome High Road, Raja Annamalaipuram;Chennai;TN;600028;India\nEND:VCARD";
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([v], { type: "text/vcard" }));
+      a.download = "Dr_SK_Sreekanth.vcf";
+      a.click();
+    }
+  </script>
+</body>
+</html>
