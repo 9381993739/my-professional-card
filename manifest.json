@@ -1,0 +1,21 @@
+{
+  "name": "Dr. S. K. Sreekanth Dental Card",
+  "short_name": "Dr. SKS Card",
+  "description": "Digital Business Card of Dr. S. K. Sreekanth Dental Clinic",
+  "start_url": "/?id=drsks",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/preview.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/preview.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
