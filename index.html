@@ -106,6 +106,8 @@
         <div class="info-item" id="rowClinicAddr"><span class="info-icon">🏥</span><div><div class="info-label">Clinic / Office Address</div><div class="info-val" id="dispClinicAddr">—</div></div></div>
         <div class="info-item" id="rowLocation"><span class="info-icon">🗺️</span><div><div class="info-label">Google Maps Location</div><div class="info-val" id="dispLocation">—</div></div></div>
         <div class="info-item" id="rowResAddr"><span class="info-icon">🏠</span><div><div class="info-label">Residence Address</div><div class="info-val" id="dispResAddr">—</div></div></div>
+        <div class="info-item" id="rowTimings"><span class="info-icon">🕒</span><div><div class="info-label">Clinic / Working Timings</div><div class="info-val" id="dispTimings" style="white-space:pre-line;"></div></div></div>
+
         <div class="info-item" id="rowEmail"><span class="info-icon">✉️</span><div><div class="info-label">Email</div><div class="info-val" id="dispEmail">—</div></div></div>
       </div>
       <div class="cta-group">
@@ -138,6 +140,8 @@
     <div class="field"><label>Clinic / Office Address</label><textarea id="inClinicAddr" placeholder="Door No, Street, Area, City - PIN"></textarea></div>
     <div class="field"><label>Google Maps Location Link</label><input type="text" id="inLocation" placeholder="https://maps.app.goo.gl/..." /></div>
     <div class="field"><label>Residence Address</label><textarea id="inResAddr" placeholder="Residential address (optional)"></textarea></div>
+    <div class="field"><label>Clinic / Working Timings</label><textarea id="inTimings" placeholder="Mon–Sat: 9:00 AM – 1:00 PM & 4:00 PM – 9:00 PM&#10;Sun: By Appointment"></textarea></div>
+
     <div class="field">
       <label>WhatsApp / Social Preview Banner (Optional, 1200×630)</label>
       <input type="file" accept="image/*" id="inPreviewFile" onchange="handlePreviewUpload(event)" />
@@ -223,6 +227,8 @@
     document.getElementById("inClinicAddr").value = cardData.clinicAddr || "";
     document.getElementById("inLocation").value = cardData.location || "";
     document.getElementById("inResAddr").value = cardData.resAddr || "";
+    document.getElementById("inTimings").value = cardData.timings || "";
+
     document.getElementById("inColor").value = cardData.color || "#0f766e";
   }
   async function saveCard() {
@@ -237,6 +243,8 @@
     cardData.clinicAddr = document.getElementById("inClinicAddr").value.trim();
     cardData.location = document.getElementById("inLocation").value.trim();
     cardData.resAddr = document.getElementById("inResAddr").value.trim();
+    cardData.timings = document.getElementById("inTimings").value.trim();
+
     cardData.color = document.getElementById("inColor").value;
     const btn = document.getElementById("btnSave");
     btn.disabled = true; btn.textContent = "Saving...";
@@ -300,6 +308,8 @@
     toggleRow("rowClinicAddr", "dispClinicAddr", cardData.clinicAddr);
     toggleRow("rowLocation", "dispLocation", cardData.location, cardData.location ? `<a href="${mapHref}" target="_blank">Open in Google Maps ↗</a>` : "");
     toggleRow("rowResAddr", "dispResAddr", cardData.resAddr);
+    toggleRow("rowTimings", "dispTimings", cardData.timings);
+
     toggleRow("rowEmail", "dispEmail", cardData.email, cardData.email ? `<a href="mailto:${cardData.email}">${cardData.email}</a>` : "");
     const qrBox = document.getElementById("qrcode"); qrBox.innerHTML = "";
     new QRCode(qrBox, { text:getShareUrl(), width:140, height:140, colorDark:"#0f172a", colorLight:"#ffffff", correctLevel:QRCode.CorrectLevel.M });
