@@ -8,9 +8,11 @@
   <meta property="og:title" content="Dr. S. K. Sreekanth — Dental Clinic" />
   <meta property="og:description" content="Senior Consultant Dental Surgeon | 31 Years of Dental Excellence (Since 1995) | Multidisciplinary & Cosmetic Dentistry | Reg No: 2908" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" id="ogImageMeta" content="https://my-professional-card.vercel.app/preview.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://my-professional-card.vercel.app/" />
+  <meta property="og:image" id="ogImageMeta" content="https://my-professional-card.vercel.app/icon.jpeg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -480,13 +482,13 @@ Sundays: By Appointment</div>
       </div>
 
       <div class="field">
-        <label>WhatsApp / Social Preview Banner (Optional, 1200×630)</label>
+        <label>WhatsApp / Social Preview Banner (Optional)</label>
         <input type="file" id="inOgBannerFile" accept="image/*" />
         <div class="preview-box" id="ogBannerPreviewBox">
           <img id="ogBannerPreviewImg" alt="WhatsApp Preview Banner" src="" />
         </div>
         <div style="margin-top:6px;"><button type="button" class="btn-sm" onclick="clearImage('ogBannerData')">Remove Preview Banner</button></div>
-        <div class="helper-text">For WhatsApp rich previews to appear automatically on shared links, upload a 1200×630 image named <strong>preview.jpg</strong> to your GitHub repo root (next to <code>index.html</code>).</div>
+        <div class="helper-text">WhatsApp previews automatically use <strong>icon.jpeg</strong> from your GitHub repo root.</div>
       </div>
 
       <button type="button" class="btn btn-success" id="saveBtn" onclick="saveCard()">✅ Save &amp; Sync to Cloud</button>
