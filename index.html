@@ -106,7 +106,7 @@
         <div class="info-item" id="rowClinicAddr"><span class="info-icon">🏥</span><div><div class="info-label">Clinic / Office Address</div><div class="info-val" id="dispClinicAddr">—</div></div></div>
         <div class="info-item" id="rowLocation"><span class="info-icon">🗺️</span><div><div class="info-label">Google Maps Location</div><div class="info-val" id="dispLocation">—</div></div></div>
         <div class="info-item" id="rowResAddr"><span class="info-icon">🏠</span><div><div class="info-label">Residence Address</div><div class="info-val" id="dispResAddr">—</div></div></div>
-        <div class="info-item" id="rowTimings"><span class="info-icon">🕒</span><div><div class="info-label">Clinic / Working Timings</div><div class="info-val" id="dispTimings" style="white-space:pre-line;"></div></div></div>
+        <div class="info-item" id="rowTimings"><span class="info-icon">🕒</span><div><div class="info-label">Clinic 1 Timings</div><div class="info-val" id="dispTimings" style="white-space:pre-line;"></div></div></div>
 
         <div class="info-item" id="rowEmail"><span class="info-icon">✉️</span><div><div class="info-label">Email</div><div class="info-val" id="dispEmail">—</div></div></div>
       </div>
@@ -137,10 +137,27 @@
       <div class="field"><label>WhatsApp Number</label><input type="tel" id="inWa" placeholder="+91 93819 93739" /></div>
     </div>
     <div class="field"><label>Email ID</label><input type="email" id="inEmail" placeholder="name@gmail.com" /></div>
-    <div class="field"><label>Clinic / Office Address</label><textarea id="inClinicAddr" placeholder="Door No, Street, Area, City - PIN"></textarea></div>
+    <div class="field"><label>Clinic 1 / Main Address</label><textarea id="inClinicAddr" placeholder="Door No, Street, Area, City - PIN"></textarea></div>
     <div class="field"><label>Google Maps Location Link</label><input type="text" id="inLocation" placeholder="https://maps.app.goo.gl/..." /></div>
     <div class="field"><label>Residence Address</label><textarea id="inResAddr" placeholder="Residential address (optional)"></textarea></div>
-    <div class="field"><label>Clinic / Working Timings</label><textarea id="inTimings" placeholder="Mon–Sat: 9:00 AM – 1:00 PM & 4:00 PM – 9:00 PM&#10;Sun: By Appointment"></textarea></div>
+    <div class="field"><labelClinic 1 Timings></label><textarea id="inTimings" placeholder="Mon–Sat: 9:00 AM – 1:00 PM & 4:00 PM – 9:00 PM&#10;Sun: By Appointment"></textarea></div>
+    <!-- Clinic 2 Fields -->
+<div class="field"><label>Clinic 2 / Branch Address (optional)</label><textarea id="inClinic2Addr" placeholder="Door No, Street, Area, City - PIN"></textarea></div>
+<div class="field"><label>Clinic 2 Google Maps Link (optional)</label><input type="url" id="inClinic2Map" placeholder="https://maps.app.goo.gl/..." /></div>
+<div class="field"><label>Clinic 2 Timings (optional)</label><textarea id="inClinic2Timings" placeholder="Mon–Sat: 5:00 PM – 9:00 PM&#10;Sun: Closed"></textarea></div>
+
+<!-- Residence Map Link -->
+<div class="field"><label>Residence Google Maps Link (optional)</label><input type="url" id="inResMap" placeholder="https://maps.app.goo.gl/..." /></div>
+
+<!-- Clinic Photographs Upload -->
+<div class="field">
+  <label>Clinic Photo 1 (optional)</label>
+  <input type="file" accept="image/*" onchange="handleClinicPhotoUpload(event, 1)" />
+</div>
+<div class="field">
+  <label>Clinic Photo 2 (optional)</label>
+  <input type="file" accept="image/*" onchange="handleClinicPhotoUpload(event, 2)" />
+</div>
 
     <div class="field">
       <label>WhatsApp / Social Preview Banner (Optional, 1200×630)</label>
@@ -228,6 +245,10 @@
     document.getElementById("inLocation").value = cardData.location || "";
     document.getElementById("inResAddr").value = cardData.resAddr || "";
     document.getElementById("inTimings").value = cardData.timings || "";
+document.getElementById("inClinic2Addr").value = cardData.clinic2Addr || "";
+document.getElementById("inClinic2Map").value = cardData.clinic2Map || "";
+document.getElementById("inClinic2Timings").value = cardData.clinic2Timings || "";
+document.getElementById("inResMap").value = cardData.resMap || "";
 
     document.getElementById("inColor").value = cardData.color || "#0f766e";
   }
@@ -244,6 +265,10 @@
     cardData.location = document.getElementById("inLocation").value.trim();
     cardData.resAddr = document.getElementById("inResAddr").value.trim();
     cardData.timings = document.getElementById("inTimings").value.trim();
+    cardData.clinic2Addr = document.getElementById("inClinic2Addr").value.trim();
+    cardData.clinic2Map = document.getElementById("inClinic2Map").value.trim();
+    cardData.clinic2Timings = document.getElementById("inClinic2Timings").value.trim();
+    cardData.resMap = document.getElementById("inResMap").value.trim();
 
     cardData.color = document.getElementById("inColor").value;
     const btn = document.getElementById("btnSave");
@@ -309,6 +334,38 @@
     toggleRow("rowLocation", "dispLocation", cardData.location, cardData.location ? `<a href="${mapHref}" target="_blank">Open in Google Maps ↗</a>` : "");
     toggleRow("rowResAddr", "dispResAddr", cardData.resAddr);
     toggleRow("rowTimings", "dispTimings", cardData.timings);
+toggleRow("rowClinic2Addr", "dispClinic2Addr", cardData.clinic2Addr);
+toggleRow("rowClinic2Timings", "dispClinic2Timings", cardData.clinic2Timings);
+
+// Clinic 2 Map Link
+const c2MapRow = document.getElementById("rowClinic2Map");
+const c2MapLink = document.getElementById("dispClinic2Map");
+if (cardData.clinic2Map) {
+  c2MapRow.style.display = "flex";
+  c2MapLink.href = cardData.clinic2Map;
+} else {
+  c2MapRow.style.display = "none";
+}
+
+// Residence Map Link
+const resMapRow = document.getElementById("rowResMap");
+const resMapLink = document.getElementById("dispResMap");
+if (cardData.resMap) {
+  resMapRow.style.display = "flex";
+  resMapLink.href = cardData.resMap;
+} else {
+  resMapRow.style.display = "none";
+}
+
+// Clinic Photos
+const p1 = document.getElementById("dispClinicPhoto1");
+const p2 = document.getElementById("dispClinicPhoto2");
+const photoWrap = document.getElementById("rowClinicPhotos");
+p1.style.display = cardData.clinicPhoto1 ? "block" : "none";
+p2.style.display = cardData.clinicPhoto2 ? "block" : "none";
+if (cardData.clinicPhoto1) p1.src = cardData.clinicPhoto1;
+if (cardData.clinicPhoto2) p2.src = cardData.clinicPhoto2;
+photoWrap.style.display = (cardData.clinicPhoto1 || cardData.clinicPhoto2) ? "block" : "none";
 
     toggleRow("rowEmail", "dispEmail", cardData.email, cardData.email ? `<a href="mailto:${cardData.email}">${cardData.email}</a>` : "");
     const qrBox = document.getElementById("qrcode"); qrBox.innerHTML = "";
@@ -364,6 +421,29 @@
     if (thumb) thumb.src = ''; if (wrap) wrap.classList.add('hidden'); if (input) input.value = '';
     showToast('Custom banner removed. Tap Save to sync.');
   }
+  function handleClinicPhotoUpload(event, slot) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = function () {
+      const canvas = document.createElement("canvas");
+      const MAX_SIZE = 500;
+      let w = img.width, h = img.height;
+      if (w > h && w > MAX_SIZE) { h = Math.round((h * MAX_SIZE) / w); w = MAX_SIZE; }
+      else if (h > MAX_SIZE) { w = Math.round((w * MAX_SIZE) / h); h = MAX_SIZE; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+      if (slot === 1) cardData.clinicPhoto1 = dataUrl;
+      if (slot === 2) cardData.clinicPhoto2 = dataUrl;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 </script>
 </body>
 </html>
