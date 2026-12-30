@@ -9,7 +9,7 @@
   <meta property="og:description" content="Senior Consultant Dental Surgeon | 31 Years of Dental Excellence (Since 1995) | Multidisciplinary & Cosmetic Dentistry | Reg No: 2908" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://my-professional-card.vercel.app/" />
-  <meta property="og:image" id="ogImageMeta" content="https://my-professional-card.vercel.app/icon.jpeg" />
+  <meta property="og:image" content="https://my-professional-card.vercel.app/icon.jpeg" />
   <meta property="og:image:type" content="image/jpeg" />
   <link rel="manifest" href="manifest.json" />
   <style>
@@ -108,6 +108,78 @@
     .info-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 3px; }
     .info-value { font-size: 14px; color: var(--text); line-height: 1.45; white-space: pre-line; word-break: break-word; }
     .info-value a { color: var(--primary-light); text-decoration: none; font-weight: 600; }
+
+    /* Dedicated Rich Image Preview Section on the Card */
+    .rich-preview-section {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .rich-preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .rich-preview-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+    .rich-preview-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(11, 37, 69, 0.06);
+    }
+    .rich-preview-card img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+      background: #eef2f6;
+    }
+    .rich-preview-meta {
+      padding: 10px 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .rich-preview-meta strong { display: block; font-size: 13px; color: var(--primary); margin-bottom: 2px; }
+    .rich-preview-meta small { display: block; font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .rich-preview-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .rich-btn-upload {
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .rich-btn-outline {
+      background: #fff;
+      color: var(--primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
 
     .gallery-section {
       padding: 14px 18px;
@@ -419,6 +491,26 @@ Sundays: By Appointment</div>
         </div>
       </div>
 
+      <!-- NEW: Dedicated Rich Image Preview directly on the Card -->
+      <div class="rich-preview-section">
+        <div class="rich-preview-header">
+          <div class="rich-preview-title">Rich Image Preview</div>
+        </div>
+        <div class="rich-preview-card">
+          <img id="cardRichPreviewImg" src="icon.jpeg" alt="Rich Image Preview" onclick="previewCurrentOgImage()" />
+          <div class="rich-preview-meta">
+            <strong id="richPrevTitle">Dr. S. K. Sreekanth — Dental Clinic</strong>
+            <small id="richPrevDesc">Senior Consultant Dental Surgeon • 31 Years of Dental Excellence (Since 1995)</small>
+          </div>
+        </div>
+        <div class="rich-preview-btns">
+          <label class="rich-btn-upload" for="quickOgUpload">🖼️ Upload / Change Preview Image</label>
+          <input type="file" id="quickOgUpload" accept="image/*" style="display:none;" />
+          <button type="button" class="rich-btn-outline" onclick="downloadOgImage()">⬇️ icon.jpeg</button>
+          <a class="rich-btn-outline" href="https://github.com/9381993739/my-professional-card/upload/main" target="_blank" rel="noopener">⬆️ GitHub</a>
+        </div>
+      </div>
+
       <div class="gallery-section" id="clinicGallerySection" style="display:none;">
         <div class="gallery-title">Clinic Photographs</div>
         <div class="gallery-grid" id="clinicGalleryGrid"></div>
@@ -585,7 +677,7 @@ Sundays: By Appointment</div>
       <div class="editor-section">
         <h3>WhatsApp / Social Rich Preview Image</h3>
         <div class="field">
-          <label>Upload / Replace Preview Image (Optional — Saved to Card)</label>
+          <label>Upload / Replace Preview Image</label>
           <input type="file" id="inOgBannerFile" accept="image/*" />
           <div class="preview-box" id="ogBannerPreviewBox" style="display:block;">
             <img id="ogBannerPreviewImg" alt="WhatsApp Preview" src="icon.jpeg" onclick="previewCurrentOgImage()" />
@@ -599,7 +691,7 @@ Sundays: By Appointment</div>
             <a class="btn-sm" style="text-decoration:none;" href="https://github.com/9381993739/my-professional-card/upload/main" target="_blank" rel="noopener">⬆️ Open GitHub to Replace icon.jpeg</a>
           </div>
           <div class="helper-text">
-            <strong>How WhatsApp Preview Works:</strong> WhatsApp's server only reads the static file <strong>icon.jpeg</strong> from your GitHub repo root. To update what WhatsApp displays: (1) upload your new image above, (2) tap <strong>Download as icon.jpeg</strong>, (3) tap <strong>Open GitHub to Replace icon.jpeg</strong> and upload it.
+            Images you upload here immediately show in the <strong>Rich Image Preview</strong> box on your card and sync to Firestore. Because WhatsApp's link scraper only reads static files from GitHub, tap <strong>Download as icon.jpeg</strong> and upload it to GitHub whenever you want WhatsApp's link thumbnail itself to change.
           </div>
         </div>
       </div>
@@ -855,6 +947,11 @@ Sundays: By Appointment</div>
         ? `<img src="${cardData.photoData}" alt="Doctor Photo" />`
         : `<div class="avatar-placeholder">Doctor Photo</div>`;
 
+      // Update dedicated Rich Image Preview Box directly on the Card
+      document.getElementById("cardRichPreviewImg").src = cardData.ogBannerData || "icon.jpeg";
+      document.getElementById("richPrevTitle").textContent = cardData.name || "Dr. S. K. Sreekanth — Dental Clinic";
+      document.getElementById("richPrevDesc").textContent = [cardData.line1, cardData.line2].filter(Boolean).join(" • ");
+
       const gallerySec = document.getElementById("clinicGallerySection");
       const galleryGrid = document.getElementById("clinicGalleryGrid");
       galleryGrid.innerHTML = "";
@@ -974,7 +1071,29 @@ Sundays: By Appointment</div>
     bindImageUpload("inPhotoFile", "photoData", 320, 0.72, "Photo ready!");
     bindImageUpload("inClinicPhoto1File", "clinicPhoto1Data", 640, 0.72, "Clinic Photo 1 ready!");
     bindImageUpload("inClinicPhoto2File", "clinicPhoto2Data", 640, 0.72, "Clinic Photo 2 ready!");
-    bindImageUpload("inOgBannerFile", "ogBannerData", 720, 0.72, "Preview image ready! Tap Download as icon.jpeg to upload to GitHub.");
+    bindImageUpload("inOgBannerFile", "ogBannerData", 720, 0.72, "Preview image updated! Tap Save & Sync to Cloud.");
+
+    // Quick Rich Image Preview Upload button directly on the card (auto-saves to cloud)
+    document.getElementById("quickOgUpload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        cardData.ogBannerData = await compressImage(file, 720, 0.72);
+        renderCard();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cardData));
+        if (db) {
+          const docId = getActiveCardId();
+          await db.collection(COLLECTION).doc(docId).set({
+            ...sanitizeForFirestore(cardData),
+            updatedAt: new Date().toISOString()
+          });
+          document.getElementById("syncStatus").textContent = "Preview synced to Cloud ✅";
+        }
+        showToast("Rich preview image updated & synced!");
+      } catch (err) {
+        alert("Upload error: " + err.message);
+      }
+    });
 
     function sanitizeForFirestore(obj) {
       const clean = {};
