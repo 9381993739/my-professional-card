@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/preview.jpg" />
+  <title>Dr. S. K. Sreekanth — Senior Consultant Dental Surgeon | Dr. S. K. Sreekanth Dental Clinic</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dr. S. K. Sreekanth — Senior Consultant Dental Surgeon | Dr. S. K. Sreekanth Dental Clinic" />
+  <meta property="og:description" content="Digital Business Card of Dr. S. K. Sreekanth, Senior Consultant Dental Surgeon, Dr. S. K. Sreekanth Dental Clinic, 123/94, Santhome High Road, Raja Annamalaipuram, Chennai 600028" />
+  <meta property="og:image" content="https://my-professional-business-card.netlify.app/preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://my-professional-business-card.netlify.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dr. S. K. Sreekanth — Senior Consultant Dental Surgeon" />
+  <meta name="twitter:description" content="Dr. S. K. Sreekanth Dental Clinic, 123/94, Santhome High Road, Raja Annamalaipuram, Chennai 600028" />
+  <meta name="twitter:image" content="https://my-professional-business-card.netlify.app/preview.jpg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #d97706;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; display: flex; flex-direction: column; align-items: center; }
+    .container { width: 100%; max-width: 460px; }
+    .card { background: var(--card-bg); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12); margin-bottom: 16px; }
+    .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 26px 20px 22px; text-align: center; position: relative; }
+    .avatar-wrap { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .logo-img, .photo-img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.85); background: #fff; }
+    .name { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.2px; }
+    .role { font-size: 0.95rem; opacity: 0.95; margin-top: 4px; font-weight: 600; }
+    .creds { font-size: 0.82rem; opacity: 0.9; margin-top: 6px; line-height: 1.4; }
+    .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 14px 16px; background: #f8fafc; border-bottom: 1px solid var(--border); }
+    .action-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--primary-dark); font-size: 0.72rem; font-weight: 600; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 4px; cursor: pointer; }
+    .details { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; line-height: 1.45; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+    .row:last-child { border-bottom: none; padding-bottom: 0; }
+    .row-icon { font-size: 1.1rem; min-width: 22px; text-align: center; }
+    .row-content a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .row-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 700; display: block; margin-bottom: 2px; }
+    .photos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .clinic-photo { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); display: none; }
+    .qr-section { text-align: center; padding: 16px; border-top: 1px solid var(--border); background: #f8fafc; }
+    #qrcode { display: inline-block; padding: 10px; background: #fff; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px; }
+    .toolbar { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 10px; padding: 10px 16px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 8px; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    .editor { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12); margin-bottom: 20px; }
+    .editor h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--primary-dark); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .field input, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none; }
+    .field input:focus, .field textarea:focus { border-color: var(--primary); }
+    .field small { color: var(--muted); font-size: 0.74rem; display: block; margin-top: 3px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; z-index: 999; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Display Card -->
+    <div class="card" id="cardView">
+      <div class="header" id="cardHeader">
+        <div class="avatar-wrap">
+          <img id="dispLogo" class="logo-img hidden" alt="Clinic Logo" />
+          <img id="dispPhoto" class="photo-img hidden" alt="Profile Photo" />
+        </div>
+        <div class="name" id="dispName">Dr. S. K. Sreekanth</div>
+        <div class="role" id="dispRole">Senior Consultant Dental Surgeon</div>
+        <div class="creds" id="dispCreds">
+          31 Years of Dental Excellence (Since 1995)<br />
+          Multidisciplinary &amp; Cosmetic Dentistry • Reg No: 2908
+        </div>
+      </div>
+
+      <div class="actions">
+        <a id="btnCall" class="action-btn" href="tel:+919381993739"><span>📞</span>Call</a>
+        <a id="btnWa" class="action-btn" href="https://wa.me/919381993739" target="_blank"><span>💬</span>WhatsApp</a>
+        <a id="btnEmail" class="action-btn" href="mailto:drsksdentalclinic@gmail.com"><span>✉️</span>Email</a>
+        <button class="action-btn" onclick="downloadVCard()"><span>👤</span>Save</button>
+      </div>
+
+      <div class="details">
+        <div class="row" id="rowPhone">
+          <div class="row-icon">📱</div>
+          <div class="row-content"><span class="row-label">Phone / WhatsApp</span><span id="dispPhone">+91 93819 93739</span></div>
+        </div>
+        <div class="row" id="rowEmail">
+          <div class="row-icon">✉️</div>
+          <div class="row-content"><span class="row-label">Email</span><span id="dispEmail"></span></div>
+        </div>
+        <div class="row" id="rowClinic1">
+          <div class="row-icon">🏥</div>
+          <div class="row-content">
+            <span class="row-label">Clinic 1 / Main Address</span>
+            <div id="dispClinicAddr"></div>
+            <div id="dispClinicTimings" style="font-size:0.82rem;color:#475569;margin-top:3px;white-space:pre-line;"></div>
+            <a id="dispMapLink" href="#" target="_blank" style="display:inline-block;margin-top:4px;">📍 View Clinic 1 on Google Maps</a>
+          </div>
+        </div>
+        <div class="row" id="rowClinic2" style="display:none;">
+          <div class="row-icon">🏥</div>
+          <div class="row-content">
+            <span class="row-label">Clinic 2 / Branch Address</span>
+            <div id="dispClinic2Addr"></div>
+            <div id="dispClinic2Timings" style="font-size:0.82rem;color:#475569;margin-top:3px;white-space:pre-line;"></div>
+            <a id="dispClinic2MapLink" href="#" target="_blank" style="display:inline-block;margin-top:4px;">📍 View Clinic 2 on Google Maps</a>
+          </div>
+        </div>
+        <div class="row" id="rowRes" style="display:none;">
+          <div class="row-icon">🏠</div>
+          <div class="row-content">
+            <span class="row-label">Residence Address</span>
+            <div id="dispResAddr"></div>
+          </div>
+        </div>
+        <div class="row" id="rowResMap" style="display:none;">
+          <div class="row-icon">🗺️</div>
+          <div class="row-content">
+            <span class="row-label">Residence Location</span>
+            <a id="dispResMap" href="#" target="_blank">📍 Open Residence in Google Maps</a>
+          </div>
+        </div>
+        <div class="row" id="rowClinicPhotos" style="display:none;flex-direction:column;">
+          <span class="row-label">Clinic Photographs</span>
+          <div class="photos-grid">
+            <img id="dispClinicPhoto1" class="clinic-photo" alt="Clinic Photo 1" />
+            <img id="dispClinicPhoto2" class="clinic-photo" alt="Clinic Photo 2" />
+          </div>
+        </div>
+        <div class="row" id="rowWeb">
+          <div class="row-icon">🌐</div>
+          <div class="row-content"><span class="row-label">Website</span><span id="dispWeb"></span></div>
+        </div>
+      </div>
+
+      <div class="qr-section">
+        <div style="font-size:0.82rem;font-weight:700;color:#475569;">Scan to Save or Share Card</div>
+        <div id="qrcode"></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="toggleEditor()">✏️ Edit Card</button>
+      <button class="btn btn-outline" onclick="shareCard()">🔗 Share Link</button>
+    </div>
+
+    <!-- Editor Form -->
+    <div class="editor hidden" id="editorPanel">
+      <h2>Edit Digital Business Card</h2>
+      <div class="field"><label>Doctor / Full Name</label><input id="inName" type="text" /></div>
+      <div class="field"><label>Role / Designation</label><input id="inRole" type="text" /></div>
+      <div class="field"><label>Credentials (supports new lines)</label><textarea id="inCreds" rows="2"></textarea></div>
+      <div class="row-2">
+        <div class="field"><label>Phone Number</label><input id="inPhone" type="tel" /></div>
+        <div class="field"><label>WhatsApp Number</label><input id="inWa" type="tel" /></div>
+      </div>
+      <div class="field"><label>Email ID</label><input id="inEmail" type="email" /></div>
+      <div class="field"><label>Website URL</label><input id="inWeb" type="url" placeholder="https://..." /></div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;" />
+
+      <div class="field"><label>Clinic 1 / Main Address</label><textarea id="inClinicAddr" rows="3"></textarea></div>
+      <div class="field"><label>Clinic 1 Google Maps Location Link</label><input id="inLocation" type="url" placeholder="https://maps.app.goo.gl/..." /></div>
+      <div class="field"><label>Clinic 1 Timings</label><textarea id="inClinicTimings" rows="2" placeholder="Mon–Sat: 9:00 AM – 9:00 PM"></textarea></div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;" />
+
+      <div class="field"><label>Clinic 2 / Branch Address (optional)</label><textarea id="inClinic2Addr" rows="3"></textarea></div>
+      <div class="field"><label>Clinic 2 Google Maps Link (optional)</label><input id="inClinic2Map" type="url" placeholder="https://maps.app.goo.gl/..." /></div>
+      <div class="field"><label>Clinic 2 Timings (optional)</label><textarea id="inClinic2Timings" rows="2" placeholder="Mon–Sat: 5:00 PM – 9:00 PM"></textarea></div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;" />
+
+      <div class="field"><label>Residence Address (optional)</label><textarea id="inResAddr" rows="2"></textarea></div>
+      <div class="field"><label>Residence Google Maps Link (optional)</label><input id="inResMap" type="url" placeholder="https://maps.app.goo.gl/..." /></div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;" />
+
+      <div class="field">
+        <label>Clinic Logo (optional)</label>
+        <input type="file" accept="image/*" onchange="handleAssetUpload(event, 'logo')" />
+      </div>
+      <div class="field">
+        <label>Profile Photo (optional)</label>
+        <input type="file" accept="image/*" onchange="handleAssetUpload(event, 'photo')" />
+      </div>
+      <div class="field">
+        <label>Clinic Photo 1 (optional)</label>
+        <input type="file" accept="image/*" onchange="handleClinicPhotoUpload(event, 1)" />
+        <small>Auto-compressed to fit Firestore's 1 MB document limit.</small>
+      </div>
+      <div class="field">
+        <label>Clinic Photo 2 (optional)</label>
+        <input type="file" accept="image/*" onchange="handleClinicPhotoUpload(event, 2)" />
+        <small>Auto-compressed to fit Firestore's 1 MB document limit.</small>
+      </div>
+
+      <button class="btn btn-accent" id="saveBtn" onclick="saveCard()">✅ Save &amp; Sync to Cloud</button>
+
+      <div class="row-2" style="margin-top:12px;">
+        <button class="btn btn-outline" onclick="exportBackup()">⬇️ Export Backup (.json)</button>
+        <label class="btn btn-outline" style="text-align:center;">
+          ⬆️ Import Backup
+          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Replace these values with your exact Firebase Web App config from:
+    // Firebase Console -> Project Settings -> Your apps (My-Dental-Business-Card)
+    const firebaseConfig = {
+      apiKey: "REPLACE_WITH_YOUR_API_KEY",
+      authDomain: "dr-sreekanth-dental-clinic.firebaseapp.com",
+      projectId: "dr-sreekanth-dental-clinic",
+      storageBucket: "dr-sreekanth-dental-clinic.firebasestorage.app",
+      messagingSenderId: "REPLACE_WITH_YOUR_SENDER_ID",
+      appId: "REPLACE_WITH_YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const params = new URLSearchParams(window.location.search);
+    const cardId = params.get("id") || "card-my61zgmc";
+
+    let cardData = {
+      cardId,
+      name: "Dr. S. K. Sreekanth",
+      role: "Senior Consultant Dental Surgeon",
+      creds: "31 Years of Dental Excellence (Since 1995)\nMultidisciplinary & Cosmetic Dentistry • Reg No: 2908",
+      phone: "+91 93819 93739",
+      whatsapp: "+91 93819 93739",
+      email: "drsksdentalclinic@gmail.com",
+      website: "https://drsreekanthk.page.tl",
+      clinicAddr: "123/94, Santhome High Road, Raja Annamalaipuram, Chennai - 600028",
+      location: "https://maps.app.goo.gl/pAyLkAvD61dyGFyT8",
+      clinicTimings: "Mon–Sat: 9:00 AM – 9:00 PM\nSun: By Appointment",
+      clinic2Addr: "",
+      clinic2Map: "",
+      clinic2Timings: "",
+      resAddr: "",
+      resMap: "",
+      logo: "",
+      photo: "",
+      clinicPhoto1: "",
+      clinicPhoto2: "",
+      color: "#0f766e"
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => (t.style.display = "none"), 3000);
+    }
+
+    function getShareUrl() {
+      return `${window.location.origin}/?id=${encodeURIComponent(cardId)}`;
+    }
+
+    function renderCard() {
+      document.getElementById("dispName").textContent = cardData.name || "";
+      document.getElementById("dispRole").textContent = cardData.role || "";
+      document.getElementById("dispCreds").innerHTML = (cardData.creds || "").replace(/\n/g, "<br/>");
+      document.getElementById("dispPhone").textContent = cardData.phone || "";
+      const digits = (cardData.phone || "").replace(/[^0-9+]/g, "");
+      const waDigits = (cardData.whatsapp || cardData.phone || "").replace(/[^0-9]/g, "");
+      document.getElementById("btnCall").href = `tel:${digits}`;
+      document.getElementById("btnWa").href = `https://wa.me/${waDigits}`;
+      document.getElementById("btnEmail").href = `mailto:${cardData.email || ""}`;
+
+      toggleRow("rowEmail", "dispEmail", cardData.email, cardData.email ? `<a href="mailto:${cardData.email}">${cardData.email}</a>` : "");
+      toggleRow("rowWeb", "dispWeb", cardData.website, cardData.website ? `<a href="${cardData.website}" target="_blank">${cardData.website}</a>` : "");
+
+      document.getElementById("dispClinicAddr").textContent = cardData.clinicAddr || "";
+      document.getElementById("dispClinicTimings").textContent = cardData.clinicTimings || "";
+      const mapLink = document.getElementById("dispMapLink");
+      if (cardData.location) { mapLink.style.display = "inline-block"; mapLink.href = cardData.location; }
+      else { mapLink.style.display = "none"; }
+
+      const c2Row = document.getElementById("rowClinic2");
+      if (cardData.clinic2Addr || cardData.clinic2Map || cardData.clinic2Timings) {
+        c2Row.style.display = "flex";
+        document.getElementById("dispClinic2Addr").textContent = cardData.clinic2Addr || "";
+        document.getElementById("dispClinic2Timings").textContent = cardData.clinic2Timings || "";
+        const c2Map = document.getElementById("dispClinic2MapLink");
+        if (cardData.clinic2Map) { c2Map.style.display = "inline-block"; c2Map.href = cardData.clinic2Map; }
+        else { c2Map.style.display = "none"; }
+      } else {
+        c2Row.style.display = "none";
+      }
+
+      const resRow = document.getElementById("rowRes");
+      if (cardData.resAddr) {
+        resRow.style.display = "flex";
+        document.getElementById("dispResAddr").textContent = cardData.resAddr;
+      } else {
+        resRow.style.display = "none";
+      }
+
+      const resMapRow = document.getElementById("rowResMap");
+      const resMapLink = document.getElementById("dispResMap");
+      if (cardData.resMap) {
+        resMapRow.style.display = "flex";
+        resMapLink.href = cardData.resMap;
+      } else {
+        resMapRow.style.display = "none";
+      }
+
+      const logoEl = document.getElementById("dispLogo");
+      if (cardData.logo) { logoEl.src = cardData.logo; logoEl.classList.remove("hidden"); } else { logoEl.classList.add("hidden"); }
+      const photoEl = document.getElementById("dispPhoto");
+      if (cardData.photo) { photoEl.src = cardData.photo; photoEl.classList.remove("hidden"); } else { photoEl.classList.add("hidden"); }
+
+      // Clinic Photos
+      const p1 = document.getElementById("dispClinicPhoto1");
+      const p2 = document.getElementById("dispClinicPhoto2");
+      const photoWrap = document.getElementById("rowClinicPhotos");
+      p1.style.display = cardData.clinicPhoto1 ? "block" : "none";
+      p2.style.display = cardData.clinicPhoto2 ? "block" : "none";
+      if (cardData.clinicPhoto1) p1.src = cardData.clinicPhoto1;
+      if (cardData.clinicPhoto2) p2.src = cardData.clinicPhoto2;
+      photoWrap.style.display = (cardData.clinicPhoto1 || cardData.clinicPhoto2) ? "flex" : "none";
+
+      const qrBox = document.getElementById("qrcode");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, { text: getShareUrl(), width: 140, height: 140, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    }
+
+    function toggleRow(rowId, valId, rawVal, htmlVal) {
+      const row = document.getElementById(rowId), val = document.getElementById(valId);
+      if (rawVal) { row.classList.remove("hidden"); if (htmlVal) val.innerHTML = htmlVal; else val.textContent = rawVal; }
+      else { row.classList.add("hidden"); }
+    }
+
+    function populateEditor() {
+      document.getElementById("inName").value = cardData.name || "";
+      document.getElementById("inRole").value = cardData.role || "";
+      document.getElementById("inCreds").value = cardData.creds || "";
+      document.getElementById("inPhone").value = cardData.phone || "";
+      document.getElementById("inWa").value = cardData.whatsapp || "";
+      document.getElementById("inEmail").value = cardData.email || "";
+      document.getElementById("inWeb").value = cardData.website || "";
+      document.getElementById("inClinicAddr").value = cardData.clinicAddr || "";
+      document.getElementById("inLocation").value = cardData.location || "";
+      document.getElementById("inClinicTimings").value = cardData.clinicTimings || "";
+      document.getElementById("inClinic2Addr").value = cardData.clinic2Addr || "";
+      document.getElementById("inClinic2Map").value = cardData.clinic2Map || "";
+      document.getElementById("inClinic2Timings").value = cardData.clinic2Timings || "";
+      document.getElementById("inResAddr").value = cardData.resAddr || "";
+      document.getElementById("inResMap").value = cardData.resMap || "";
+    }
+
+    function toggleEditor() {
+      document.getElementById("editorPanel").classList.toggle("hidden");
+      populateEditor();
+    }
+
+    function compressImageToDataUrl(file, maxSize, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+          else if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAssetUpload(event, field) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageToDataUrl(file, 260, 0.65, (dataUrl) => {
+        cardData[field] = dataUrl;
+        showToast(`${field} ready — tap Save & Sync`);
+      });
+    }
+
+    function handleClinicPhotoUpload(event, slot) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageToDataUrl(file, 320, 0.5, (dataUrl) => {
+        if (slot === 1) cardData.clinicPhoto1 = dataUrl;
+        if (slot === 2) cardData.clinicPhoto2 = dataUrl;
+        showToast(`Clinic Photo ${slot} ready — tap Save & Sync`);
+      });
+    }
+
+    async function saveCard() {
+      cardData.cardId = cardId;
+      cardData.name = document.getElementById("inName").value.trim();
+      cardData.role = document.getElementById("inRole").value.trim();
+      cardData.creds = document.getElementById("inCreds").value.trim();
+      cardData.phone = document.getElementById("inPhone").value.trim();
+      cardData.whatsapp = document.getElementById("inWa").value.trim();
+      cardData.email = document.getElementById("inEmail").value.trim();
+      cardData.website = document.getElementById("inWeb").value.trim();
+      cardData.clinicAddr = document.getElementById("inClinicAddr").value.trim();
+      cardData.location = document.getElementById("inLocation").value.trim();
+      cardData.clinicTimings = document.getElementById("inClinicTimings").value.trim();
+      cardData.clinic2Addr = document.getElementById("inClinic2Addr").value.trim();
+      cardData.clinic2Map = document.getElementById("inClinic2Map").value.trim();
+      cardData.clinic2Timings = document.getElementById("inClinic2Timings").value.trim();
+      cardData.resAddr = document.getElementById("inResAddr").value.trim();
+      cardData.resMap = document.getElementById("inResMap").value.trim();
+
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        await db.collection("cards").doc(cardId).set(cardData, { merge: true });
+        renderCard();
+        showToast("Saved & synced to cloud!");
+      } catch (err) {
+        alert("Firestore Error: " + (err.code || "") + " - " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ Save & Sync to Cloud";
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(cardData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${cardId}-backup.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          cardData = Object.assign({}, cardData, JSON.parse(e.target.result));
+          populateEditor();
+          renderCard();
+          showToast("Backup loaded — tap Save & Sync");
+        } catch (err) {
+          alert("Invalid backup JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadVCard() {
+      const vcard = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        `FN:${cardData.name}`,
+        `TITLE:${cardData.role}`,
+        `TEL;TYPE=CELL:${cardData.phone}`,
+        `EMAIL:${cardData.email}`,
+        `URL:${cardData.website}`,
+        `ADR;TYPE=WORK:;;${(cardData.clinicAddr || "").replace(/\n/g, " ")};;;;`,
+        "END:VCARD"
+      ].join("\n");
+      const blob = new Blob([vcard], { type: "text/vcard" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(cardData.name || "contact").replace(/\s+/g, "_")}.vcf`;
+      a.click();
+    }
+
+    async function shareCard() {
+      const url = getShareUrl();
+      if (navigator.share) {
+        try { await navigator.share({ title: cardData.name, url }); } catch (e) {}
+      } else {
+        await navigator.clipboard.writeText(url);
+        showToast("Link copied to clipboard!");
+      }
+    }
+
+    async function loadCard() {
+      try {
+        const doc = await db.collection("cards").doc(cardId).get();
+        if (doc.exists) {
+          cardData = Object.assign({}, cardData, doc.data());
+        }
+      } catch (err) {
+        console.error("Load error:", err);
+      }
+      renderCard();
+      populateEditor();
+    }
+
+    loadCard();
+  </script>
+</body>
+</html>
