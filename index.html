@@ -9,8 +9,10 @@
   <meta property="og:description" content="Senior Consultant Dental Surgeon | 31 Years of Dental Excellence (Since 1995) | Multidisciplinary & Cosmetic Dentistry | Reg No: 2908" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://my-professional-card.vercel.app/" />
-  <meta property="og:image" content="https://my-professional-card.vercel.app/icon.jpeg" />
+  <meta property="og:image" content="https://my-professional-card.vercel.app/api/og-image" />
   <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -64,7 +66,6 @@
     .logo-box { width: 76px; height: 76px; }
     .photo-box { width: 116px; height: 116px; }
 
-    /* Shape classes controlled by editor */
     .shape-circle { border-radius: 50%; }
     .shape-rounded { border-radius: 16px; }
     .shape-square { border-radius: 4px; }
@@ -178,7 +179,6 @@
     .btn-danger-sm { padding: 8px 10px; font-size: 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); cursor: pointer; font-weight: 600; }
     .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 
-    /* Location Picker & Image Lightbox Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -238,7 +238,6 @@
       margin-top: 4px;
     }
 
-    /* Fullscreen Photo Lightbox */
     .lightbox-box {
       width: 100%;
       max-width: 440px;
@@ -334,7 +333,18 @@
       background: #fff;
       display: none;
     }
-    .preview-box img { width: 100%; height: auto; display: block; max-height: 160px; object-fit: cover; cursor: pointer; }
+    .preview-box img { width: 100%; height: auto; display: block; max-height: 180px; object-fit: contain; cursor: pointer; background: #fff; }
+    .og-info-badge {
+      display: none;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--success);
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
     .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .helper-text { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
     .toast {
@@ -583,23 +593,26 @@ Sundays: By Appointment</div>
       </div>
 
       <div class="editor-section">
-        <h3>WhatsApp Rich Image Preview (Edit Page Only)</h3>
+        <h3>WhatsApp Rich Image Preview (Auto-Converter • Edit Page Only)</h3>
         <div class="field">
-          <label>Upload / Replace Preview Image</label>
+          <label>Upload ANY Image (JPEG, PNG, WebP — Auto-converts to 1200×630 JPEG &lt; 250 KB)</label>
           <input type="file" id="inOgBannerFile" accept="image/*" />
           <div class="preview-box" id="ogBannerPreviewBox">
             <img id="ogBannerPreviewImg" alt="WhatsApp Preview" src="" onclick="if(cardData.ogBannerData) openPhotoLightbox(cardData.ogBannerData, 'icon.jpeg')" />
           </div>
+          <div class="og-info-badge" id="ogInfoBadge"></div>
           <div class="btn-row" id="ogActionBtns" style="display:none;">
             <button type="button" class="btn-sm" onclick="openPhotoLightbox(cardData.ogBannerData, 'icon.jpeg')">👁️ View Full Size</button>
-            <button type="button" class="btn-sm" onclick="downloadOgImage()">⬇️ Download as icon.jpeg</button>
+            <button type="button" class="btn-sm" style="background:var(--primary);color:#fff;border:none;" onclick="downloadOgImage()">⬇️ Download icon.jpeg</button>
             <button type="button" class="btn-danger-sm" onclick="clearImage('ogBannerData')">🗑️ Delete</button>
           </div>
           <div class="btn-row">
-            <a class="btn-sm" style="text-decoration:none;" href="https://github.com/9381993739/my-professional-card/upload/main" target="_blank" rel="noopener">⬆️ Open GitHub to Replace icon.jpeg</a>
+            <a class="btn-sm" style="text-decoration:none;" href="https://github.com/9381993739/my-professional-card/upload/main" target="_blank" rel="noopener">⬆️ Step 2: Open GitHub to Upload icon.jpeg</a>
           </div>
           <div class="helper-text">
-            This image is <strong>hidden from the main card</strong> and only appears here in the Edit page. For WhatsApp's share thumbnail to update, tap <strong>Download as icon.jpeg</strong> and upload it to your GitHub repo root to replace the old <code>icon.jpeg</code>.
+            <strong>Permanent 2-step workflow:</strong><br/>
+            1. Upload <em>any</em> photo here — the app automatically resizes and compresses it to an exact <strong>1200×630 JPEG under 250 KB</strong> (WhatsApp's ideal rich preview format). It stays <strong>hidden from your main card</strong>.<br/>
+            2. Tap <strong>Download icon.jpeg</strong>, then tap <strong>Open GitHub to Upload icon.jpeg</strong> and drop it into the repo root.
           </div>
         </div>
       </div>
@@ -616,7 +629,6 @@ Sundays: By Appointment</div>
     </div>
   </div>
 
-  <!-- Location Picker Popup -->
   <div class="modal-backdrop" id="locationModal" onclick="if(event.target===this) closeLocationModal()">
     <div class="modal-box">
       <h3>Select Location to Open in Maps</h3>
@@ -625,7 +637,6 @@ Sundays: By Appointment</div>
     </div>
   </div>
 
-  <!-- Fullscreen Photo Lightbox with Download -->
   <div class="modal-backdrop" id="photoLightbox" onclick="if(event.target===this) closePhotoLightbox()">
     <div class="lightbox-box">
       <img id="lightboxImg" src="" alt="Photo Full View" />
@@ -638,7 +649,6 @@ Sundays: By Appointment</div>
 
   <div class="toast" id="toast"></div>
 
-  <!-- Firebase v8 Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 
@@ -711,6 +721,12 @@ Sundays: By Appointment</div>
       return (phone || "").replace(/[^0-9]/g, "");
     }
 
+    function estimateDataUrlKB(dataUrl) {
+      if (!dataUrl || !dataUrl.includes(",")) return 0;
+      const base64Length = dataUrl.split(",")[1].length;
+      return Math.round((base64Length * 3) / 4 / 1024);
+    }
+
     function shareCard() {
       const url = getShareUrl();
       const title = cardData.name || "Digital Business Card";
@@ -745,7 +761,7 @@ Sundays: By Appointment</div>
       a.href = cardData.ogBannerData;
       a.download = "icon.jpeg";
       a.click();
-      showToast("Downloading icon.jpeg...");
+      showToast("Downloaded icon.jpeg (1200×630)!");
     }
 
     function openLocationModal() {
@@ -878,9 +894,16 @@ Sundays: By Appointment</div>
       setPreview("clinicPhoto1PreviewBox", "clinicPhoto1PreviewImg", cardData.clinicPhoto1Data);
       setPreview("clinicPhoto2PreviewBox", "clinicPhoto2PreviewImg", cardData.clinicPhoto2Data);
 
-      // Edit page ONLY: show preview box and buttons ONLY if user uploaded an image
       setPreview("ogBannerPreviewBox", "ogBannerPreviewImg", cardData.ogBannerData);
       document.getElementById("ogActionBtns").style.display = cardData.ogBannerData ? "flex" : "none";
+      const badge = document.getElementById("ogInfoBadge");
+      if (cardData.ogBannerData) {
+        const kb = estimateDataUrlKB(cardData.ogBannerData);
+        badge.style.display = "block";
+        badge.textContent = `✅ Ready for WhatsApp: 1200×630 JPEG • ~${kb} KB (icon.jpeg)`;
+      } else {
+        badge.style.display = "none";
+      }
 
       const shareUrl = getShareUrl();
       document.getElementById("qrImg").src =
@@ -948,6 +971,48 @@ Sundays: By Appointment</div>
       });
     }
 
+    // Auto-convert ANY uploaded image (JPEG, PNG, WebP, etc.) into WhatsApp-ready 1200x630 JPEG under 250 KB
+    function convertForWhatsApp(file, targetW = 1200, targetH = 630, maxKB = 250) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image file."));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid or unsupported image."));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+
+            // Clean white background so nothing gets awkwardly cropped or turns black (great for transparent PNGs)
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, targetW, targetH);
+
+            // Fit entire image proportionally inside 1200x630 with slight breathing margin
+            const scale = Math.min((targetW - 40) / img.width, (targetH - 40) / img.height);
+            const drawW = Math.round(img.width * scale);
+            const drawH = Math.round(img.height * scale);
+            const offsetX = Math.round((targetW - drawW) / 2);
+            const offsetY = Math.round((targetH - drawH) / 2);
+
+            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+            // Progressively step down JPEG quality until file is strictly under 250 KB
+            let quality = 0.88;
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            while (estimateDataUrlKB(dataUrl) > maxKB && quality > 0.35) {
+              quality = Math.round((quality - 0.08) * 100) / 100;
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            resolve(dataUrl);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function clearImage(key) {
       cardData[key] = "";
       renderCard();
@@ -972,7 +1037,20 @@ Sundays: By Appointment</div>
     bindImageUpload("inPhotoFile", "photoData", 320, 0.72, "Photo ready!");
     bindImageUpload("inClinicPhoto1File", "clinicPhoto1Data", 640, 0.72, "Clinic Photo 1 ready!");
     bindImageUpload("inClinicPhoto2File", "clinicPhoto2Data", 640, 0.72, "Clinic Photo 2 ready!");
-    bindImageUpload("inOgBannerFile", "ogBannerData", 720, 0.72, "Preview image added! Tap Save & Sync to Cloud.");
+
+    // Dedicated WhatsApp Rich Preview Auto-Converter Upload
+    document.getElementById("inOgBannerFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        cardData.ogBannerData = await convertForWhatsApp(file, 1200, 630, 250);
+        renderCard();
+        const kb = estimateDataUrlKB(cardData.ogBannerData);
+        showToast(`Auto-converted to 1200×630 JPEG (~${kb} KB)! Tap Download icon.jpeg.`);
+      } catch (err) {
+        alert("WhatsApp image conversion error: " + err.message);
+      }
+    });
 
     function sanitizeForFirestore(obj) {
       const clean = {};
