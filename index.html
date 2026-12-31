@@ -42,6 +42,30 @@
       padding: 26px 20px 22px;
       text-align: center;
       border-bottom: 4px solid var(--accent);
+      transition: background 0.25s ease;
+    }
+    .avatar-box.adapt-bg {
+      background: transparent !important;
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: none !important;
+    }
+    .avatar-box.adapt-bg img {
+      background: transparent !important;
+    }
+    .color-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .color-row input[type="color"] {
+      width: 48px;
+      height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 2px;
+      background: #fff;
+      cursor: pointer;
     }
     /* Logo on top (smaller), Doctor photo below (bigger) */
     .avatars {
@@ -395,7 +419,7 @@
 <body>
   <div class="app">
     <div class="card">
-      <div class="hero">
+      <div class="hero" id="heroPanel">
         <div class="avatars">
           <div class="avatar-box logo-box shape-rounded" id="logoDisplay">
             <div class="avatar-placeholder">Clinic Logo</div>
@@ -477,20 +501,39 @@ Sundays: By Appointment</div>
         <input type="text" id="inCardId" placeholder="e.g. dr-sreekanth" />
       </div>
       <div class="field">
-        <label>Full Name</label>
-        <input type="text" id="inName" />
+        <label>Top Panel Background Color</label>
+        <div class="color-row">
+          <input type="color" id="inPanelColor" value="#0b2545" />
+          <button type="button" class="btn-sm" onclick="document.getElementById('inPanelColor').value='#0b2545'; applyLiveColors();">Reset Navy</button>
+        </div>
       </div>
       <div class="field">
-        <label>Title / Credential Line 1</label>
-        <input type="text" id="inLine1" />
+        <label>Full Name &amp; Text Color</label>
+        <div class="color-row">
+          <input type="text" id="inName" />
+          <input type="color" id="inNameColor" value="#ffffff" title="Name text color" />
+        </div>
       </div>
       <div class="field">
-        <label>Credential Line 2</label>
-        <input type="text" id="inLine2" />
+        <label>Title / Credential Line 1 &amp; Text Color</label>
+        <div class="color-row">
+          <input type="text" id="inLine1" />
+          <input type="color" id="inLine1Color" value="#f1f5f9" title="Line 1 text color" />
+        </div>
       </div>
       <div class="field">
-        <label>Credential Line 3</label>
-        <input type="text" id="inLine3" />
+        <label>Credential Line 2 &amp; Text Color</label>
+        <div class="color-row">
+          <input type="text" id="inLine2" />
+          <input type="color" id="inLine2Color" value="#f1f5f9" title="Line 2 text color" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Credential Line 3 &amp; Text Color</label>
+        <div class="color-row">
+          <input type="text" id="inLine3" />
+          <input type="color" id="inLine3Color" value="#f1f5f9" title="Line 3 text color" />
+        </div>
       </div>
       <div class="field">
         <label>Phone / WhatsApp Number</label>
@@ -557,7 +600,14 @@ Sundays: By Appointment</div>
       <div class="field">
         <label>Clinic Logo (auto-compressed)</label>
         <input type="file" id="inLogoFile" accept="image/*" />
-        <div style="margin-top:6px;"><button type="button" class="btn-sm" onclick="clearImage('logoData')">Remove Logo</button></div>
+        <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;font-size:12px;">
+          <input type="checkbox" id="inLogoAdaptBg" />
+          Remove white/solid background &amp; adapt to panel color
+        </label>
+        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm" onclick="reprocessImageBg('logoData','inLogoAdaptBg')">Apply BG Removal to Current Logo</button>
+          <button type="button" class="btn-sm" onclick="clearImage('logoData')">Remove Logo</button>
+        </div>
       </div>
 
       <div class="field">
@@ -580,7 +630,14 @@ Sundays: By Appointment</div>
       <div class="field">
         <label>Doctor Profile Photo (auto-compressed)</label>
         <input type="file" id="inPhotoFile" accept="image/*" />
-        <div style="margin-top:6px;"><button type="button" class="btn-sm" onclick="clearImage('photoData')">Remove Photo</button></div>
+        <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;font-size:12px;">
+          <input type="checkbox" id="inPhotoAdaptBg" />
+          Remove white/solid background &amp; adapt to panel color
+        </label>
+        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm" onclick="reprocessImageBg('photoData','inPhotoAdaptBg')">Apply BG Removal to Current Photo</button>
+          <button type="button" class="btn-sm" onclick="clearImage('photoData')">Remove Photo</button>
+        </div>
       </div>
 
       <div class="field">
@@ -697,7 +754,14 @@ Sundays: By Appointment</div>
       photoData: "",
       clinicPhoto1Data: "",
       clinicPhoto2Data: "",
-      ogBannerData: ""
+      ogBannerData: "",
+      panelColor: "#0b2545",
+      nameColor: "#ffffff",
+      line1Color: "#f1f5f9",
+      line2Color: "#f1f5f9",
+      line3Color: "#f1f5f9",
+      logoAdaptBg: "false",
+      photoAdaptBg: "false"
     };
 
     let cardData = { ...DEFAULT_CARD };
@@ -801,10 +865,25 @@ Sundays: By Appointment</div>
     }
 
     function renderCard() {
-      document.getElementById("dispName").textContent = cardData.name || "";
-      document.getElementById("dispLine1").textContent = cardData.line1 || "";
-      document.getElementById("dispLine2").textContent = cardData.line2 || "";
-      document.getElementById("dispLine3").textContent = cardData.line3 || "";
+      const heroPanel = document.getElementById("heroPanel");
+      const pColor = cardData.panelColor || "#0b2545";
+      heroPanel.style.background = `linear-gradient(135deg, ${pColor} 0%, ${pColor} 100%)`;
+
+      const dispName = document.getElementById("dispName");
+      dispName.textContent = cardData.name || "";
+      dispName.style.color = cardData.nameColor || "#ffffff";
+
+      const dispLine1 = document.getElementById("dispLine1");
+      dispLine1.textContent = cardData.line1 || "";
+      dispLine1.style.color = cardData.line1Color || "#f1f5f9";
+
+      const dispLine2 = document.getElementById("dispLine2");
+      dispLine2.textContent = cardData.line2 || "";
+      dispLine2.style.color = cardData.line2Color || "#f1f5f9";
+
+      const dispLine3 = document.getElementById("dispLine3");
+      dispLine3.textContent = cardData.line3 || "";
+      dispLine3.style.color = cardData.line3Color || "#f1f5f9";
       document.getElementById("dispPhone").textContent = cardData.phone || "";
       document.getElementById("dispEmail").textContent = cardData.email || "";
       document.getElementById("dispEmail").href = "mailto:" + (cardData.email || "");
@@ -839,12 +918,14 @@ Sundays: By Appointment</div>
 
       const logoEl = document.getElementById("logoDisplay");
       applyShape(logoEl, "logo-box", cardData.logoShape || "rounded");
+      logoEl.classList.toggle("adapt-bg", String(cardData.logoAdaptBg) === "true");
       logoEl.innerHTML = cardData.logoData
         ? `<img src="${cardData.logoData}" alt="Clinic Logo" />`
         : `<div class="avatar-placeholder">Clinic Logo</div>`;
 
       const photoEl = document.getElementById("photoDisplay");
       applyShape(photoEl, "photo-box", cardData.photoShape || "circle");
+      photoEl.classList.toggle("adapt-bg", String(cardData.photoAdaptBg) === "true");
       photoEl.innerHTML = cardData.photoData
         ? `<img src="${cardData.photoData}" alt="Doctor Photo" />`
         : `<div class="avatar-placeholder">Doctor Photo</div>`;
@@ -893,6 +974,13 @@ Sundays: By Appointment</div>
 
     function populateEditor() {
       document.getElementById("inCardId").value = cardData.cardId || "dr-sreekanth";
+      document.getElementById("inPanelColor").value = cardData.panelColor || "#0b2545";
+      document.getElementById("inNameColor").value = cardData.nameColor || "#ffffff";
+      document.getElementById("inLine1Color").value = cardData.line1Color || "#f1f5f9";
+      document.getElementById("inLine2Color").value = cardData.line2Color || "#f1f5f9";
+      document.getElementById("inLine3Color").value = cardData.line3Color || "#f1f5f9";
+      document.getElementById("inLogoAdaptBg").checked = String(cardData.logoAdaptBg) === "true";
+      document.getElementById("inPhotoAdaptBg").checked = String(cardData.photoAdaptBg) === "true";
       document.getElementById("inName").value = cardData.name || "";
       document.getElementById("inLine1").value = cardData.line1 || "";
       document.getElementById("inLine2").value = cardData.line2 || "";
@@ -970,6 +1058,80 @@ Sundays: By Appointment</div>
           alert("Image error: " + err.message);
         }
       });
+    }
+
+
+    function applyLiveColors() {
+      cardData.panelColor = document.getElementById("inPanelColor").value;
+      cardData.nameColor = document.getElementById("inNameColor").value;
+      cardData.line1Color = document.getElementById("inLine1Color").value;
+      cardData.line2Color = document.getElementById("inLine2Color").value;
+      cardData.line3Color = document.getElementById("inLine3Color").value;
+      cardData.logoAdaptBg = document.getElementById("inLogoAdaptBg").checked ? "true" : "false";
+      cardData.photoAdaptBg = document.getElementById("inPhotoAdaptBg").checked ? "true" : "false";
+      renderCard();
+    }
+
+    ["inPanelColor","inNameColor","inLine1Color","inLine2Color","inLine3Color","inLogoAdaptBg","inPhotoAdaptBg"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", applyLiveColors);
+      if (el) el.addEventListener("change", applyLiveColors);
+    });
+
+    function removeSolidBackgroundFromDataUrl(dataUrl, maxSize = 320, tolerance = 48) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Could not load image for background removal."));
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > height && width > maxSize) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else if (height > maxSize) {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const imageData = ctx.getImageData(0, 0, width, height);
+          const d = imageData.data;
+
+          // Sample corner pixel as the background color to remove
+          const bgR = d[0], bgG = d[1], bgB = d[2];
+          for (let i = 0; i < d.length; i += 4) {
+            const dr = d[i] - bgR;
+            const dg = d[i + 1] - bgG;
+            const db = d[i + 2] - bgB;
+            const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+            const isNearWhite = d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235;
+            if (dist < tolerance || isNearWhite) {
+              d[i + 3] = 0;
+            }
+          }
+          ctx.putImageData(imageData, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function reprocessImageBg(dataKey, checkboxId) {
+      if (!cardData[dataKey]) {
+        showToast("Upload an image first.");
+        return;
+      }
+      try {
+        document.getElementById(checkboxId).checked = true;
+        cardData[dataKey] = await removeSolidBackgroundFromDataUrl(cardData[dataKey], 320, 48);
+        cardData[dataKey === "logoData" ? "logoAdaptBg" : "photoAdaptBg"] = "true";
+        renderCard();
+        showToast("Background removed & adapted! Tap Save & Sync.");
+      } catch (err) {
+        alert("Background removal error: " + err.message);
+      }
     }
 
     bindImageUpload("inLogoFile", "logoData", 320, 0.72, "Logo ready!");
@@ -1064,7 +1226,14 @@ Sundays: By Appointment</div>
         photoData: cardData.photoData || "",
         clinicPhoto1Data: cardData.clinicPhoto1Data || "",
         clinicPhoto2Data: cardData.clinicPhoto2Data || "",
-        ogBannerData: cardData.ogBannerData || ""
+        ogBannerData: cardData.ogBannerData || "",
+        panelColor: document.getElementById("inPanelColor").value || "#0b2545",
+        nameColor: document.getElementById("inNameColor").value || "#ffffff",
+        line1Color: document.getElementById("inLine1Color").value || "#f1f5f9",
+        line2Color: document.getElementById("inLine2Color").value || "#f1f5f9",
+        line3Color: document.getElementById("inLine3Color").value || "#f1f5f9",
+        logoAdaptBg: document.getElementById("inLogoAdaptBg").checked ? "true" : "false",
+        photoAdaptBg: document.getElementById("inPhotoAdaptBg").checked ? "true" : "false"
       });
 
       try {
