@@ -408,6 +408,16 @@
       box-shadow: 0 4px 16px rgba(0,0,0,0.25);
     }
     .toast.show { display: block; }
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 20px;
+      letter-spacing: 6px;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      margin: 10px 0 12px;
+    }
     .status-pill {
       font-size: 11px;
       text-align: center;
@@ -672,6 +682,12 @@ Sundays: By Appointment</div>
         </div>
       </div>
 
+      <div class="field" style="border-top:1px solid var(--border); padding-top:12px; margin-top:8px;">
+        <label>🔒 Admin PIN (protects the Edit button)</label>
+        <input type="text" id="inAdminPin" placeholder="e.g. 2908" />
+        <div class="helper-text">Share recipients will need this PIN to open the Edit panel. Change it anytime and tap Save &amp; Sync to Cloud.</div>
+      </div>
+
       <button type="button" class="btn btn-success" id="saveBtn" onclick="saveCard()">✅ Save &amp; Sync to Cloud</button>
 
       <div class="backup-row">
@@ -701,6 +717,17 @@ Sundays: By Appointment</div>
         <a class="btn-download" id="lightboxDownload" href="#" download="clinic-photo.jpg">⬇️ Download</a>
         <button type="button" class="btn-close-dark" onclick="closePhotoLightbox()">Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Popup -->
+  <div class="modal-backdrop" id="pinModal" onclick="if(event.target===this) closePinModal()">
+    <div class="modal-box">
+      <h3>🔒 Enter Admin PIN</h3>
+      <p style="font-size:13px; color:var(--muted); text-align:center;">This card is protected. Enter the Admin PIN to edit.</p>
+      <input type="password" id="pinEntryInput" class="pin-input" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" />
+      <button type="button" class="btn btn-primary" style="width:100%; padding:11px; margin-bottom:8px;" onclick="verifyAdminPin()">Unlock Editor</button>
+      <button type="button" class="modal-close" onclick="closePinModal()">Cancel</button>
     </div>
   </div>
 
@@ -761,7 +788,8 @@ Sundays: By Appointment</div>
       line2Color: "#f1f5f9",
       line3Color: "#f1f5f9",
       logoAdaptBg: "false",
-      photoAdaptBg: "false"
+      photoAdaptBg: "false",
+      adminPin: "2908"
     };
 
     let cardData = { ...DEFAULT_CARD };
@@ -981,6 +1009,7 @@ Sundays: By Appointment</div>
       document.getElementById("inLine3Color").value = cardData.line3Color || "#f1f5f9";
       document.getElementById("inLogoAdaptBg").checked = String(cardData.logoAdaptBg) === "true";
       document.getElementById("inPhotoAdaptBg").checked = String(cardData.photoAdaptBg) === "true";
+      document.getElementById("inAdminPin").value = cardData.adminPin || "2908";
       document.getElementById("inName").value = cardData.name || "";
       document.getElementById("inLine1").value = cardData.line1 || "";
       document.getElementById("inLine2").value = cardData.line2 || "";
@@ -1000,16 +1029,49 @@ Sundays: By Appointment</div>
       document.getElementById("inPhotoShape").value = cardData.photoShape || "circle";
     }
 
-    function toggleEditor() {
-      const panel = document.getElementById("editorPanel");
-      const opening = !panel.classList.contains("open");
-      if (opening) {
+    let editorUnlocked = false;
+
+    function openPinModal() {
+      const input = document.getElementById("pinEntryInput");
+      input.value = "";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function verifyAdminPin() {
+      const entered = (document.getElementById("pinEntryInput").value || "").trim();
+      const expected = String(cardData.adminPin || "2908").trim();
+      if (entered === expected) {
+        editorUnlocked = true;
+        closePinModal();
+        const panel = document.getElementById("editorPanel");
         populateEditor();
         panel.classList.add("open");
         panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast("Editor unlocked 🔓");
       } else {
-        panel.classList.remove("open");
+        showToast("Incorrect PIN ❌");
+        document.getElementById("pinEntryInput").value = "";
       }
+    }
+
+    function toggleEditor() {
+      const panel = document.getElementById("editorPanel");
+      if (panel.classList.contains("open")) {
+        panel.classList.remove("open");
+        return;
+      }
+      if (!editorUnlocked) {
+        openPinModal();
+        return;
+      }
+      populateEditor();
+      panel.classList.add("open");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function compressImage(file, maxSize, quality) {
@@ -1233,7 +1295,8 @@ Sundays: By Appointment</div>
         line2Color: document.getElementById("inLine2Color").value || "#f1f5f9",
         line3Color: document.getElementById("inLine3Color").value || "#f1f5f9",
         logoAdaptBg: document.getElementById("inLogoAdaptBg").checked ? "true" : "false",
-        photoAdaptBg: document.getElementById("inPhotoAdaptBg").checked ? "true" : "false"
+        photoAdaptBg: document.getElementById("inPhotoAdaptBg").checked ? "true" : "false",
+        adminPin: (document.getElementById("inAdminPin").value || "2908").trim()
       });
 
       try {
